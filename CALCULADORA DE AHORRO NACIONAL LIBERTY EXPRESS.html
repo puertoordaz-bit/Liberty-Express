@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Ahorros — Liberty Express Venezuela</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,900&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════ TOKENS ═══════════════ */
+:root {
+  --le-red:      #CC0E2D;
+  --le-red-d:    #A00B24;
+  --le-red-l:    #E8263C;
+  --le-navy:     #1C2B5A;
+  --le-navy2:    #253473;
+  --le-navy3:    #2E3F8A;
+  --white:       #FFFFFF;
+  --offwhite:    #F7F8FC;
+  --gray-l:      #ECEEF5;
+  --gray-t:      #5C6480;
+  --green:       #0F9B58;
+  --green-bg:    #E6F7EF;
+  --gold:        #F4A400;
+  --border:      #DEE2EF;
+  --zoom-c:      #2563EB;
+  --mrw-c:       #CC0E2D;
+  --tealca-c:    #0D9488;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Open Sans',sans-serif;background:var(--offwhite);color:var(--le-navy);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.65;}
+
+/* ═══ TOP BAR ═══ */
+.topbar{background:var(--le-navy);padding:7px 16px;text-align:center;font-size:11.5px;color:rgba(255,255,255,0.68);display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+.topbar strong{color:var(--gold);}
+
+/* ═══ HEADER ═══ */
+header{background:#fff;box-shadow:0 2px 20px rgba(28,43,90,0.10);position:sticky;top:0;z-index:200;border-bottom:3px solid var(--le-red);}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 24px;gap:14px;flex-wrap:wrap;}
+.logo-wrap{display:flex;align-items:center;flex-shrink:0;}
+#logo-official{height:54px;width:auto;display:block;}
+#logo-svg-fallback{display:none;height:54px;width:auto;}
+.header-right{text-align:right;}
+.h-pill{display:inline-block;background:var(--le-red);color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 13px;border-radius:100px;margin-bottom:3px;}
+.h-sub{font-size:10.5px;color:var(--gray-t);}
+
+/* ═══ HERO ═══ */
+.hero{background:linear-gradient(135deg,var(--le-navy) 0%,var(--le-navy2) 55%,var(--le-navy3) 100%);position:relative;overflow:hidden;padding:60px 24px 68px;text-align:center;color:#fff;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 85% 110%,rgba(204,14,45,0.28) 0%,transparent 55%),radial-gradient(ellipse 45% 35% at 5% -10%,rgba(244,164,0,0.10) 0%,transparent 50%);pointer-events:none;}
+.hero::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,transparent,transparent 40px,rgba(255,255,255,0.012) 40px,rgba(255,255,255,0.012) 41px);pointer-events:none;}
+.hero-inner{position:relative;max-width:800px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(204,14,45,0.20);border:1px solid rgba(204,14,45,0.45);border-radius:100px;padding:5px 18px;font-size:11.5px;font-weight:700;letter-spacing:0.13em;text-transform:uppercase;color:#FFA0B0;margin-bottom:20px;}
+.hero h1{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(26px,5vw,50px);line-height:1.08;margin-bottom:14px;}
+.hero h1 em{font-style:italic;color:var(--le-red-l);}
+.hero-lead{font-size:clamp(13.5px,1.8vw,16.5px);color:rgba(255,255,255,0.76);max-width:600px;margin:0 auto 30px;line-height:1.85;}
+.hero-pills{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
+.hpill{background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);border-radius:100px;padding:7px 16px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,0.85);}
+.hpill span{color:var(--gold);font-weight:800;}
+
+/* ═══ DIVIDER ═══ */
+.divider-le{height:5px;background:linear-gradient(to right,var(--le-red-d),var(--le-red),var(--gold),var(--le-red),var(--le-red-d));}
+
+/* ═══ LAYOUT ═══ */
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+.section{padding:68px 0;}
+.section-white{background:#fff;}
+.section-gray{background:var(--offwhite);}
+.section-label{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:var(--le-red);margin-bottom:9px;}
+.section-label::before{content:'';display:block;width:24px;height:3px;border-radius:2px;background:var(--le-red);}
+.section-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(21px,3.2vw,35px);line-height:1.12;margin-bottom:11px;}
+.section-desc{font-size:15px;line-height:1.85;color:var(--gray-t);max-width:640px;margin-bottom:36px;}
+
+/* ═══ INFO NOTE ═══ */
+.nota-bcv{background:#FFF1F3;border:1.5px solid rgba(204,14,45,0.18);border-left:5px solid var(--le-red);border-radius:12px;padding:15px 20px;margin-bottom:28px;font-size:13.5px;line-height:1.75;color:var(--le-navy);}
+.nota-bcv strong{color:var(--le-red-d);}
+.nota-sources{margin-top:8px;font-size:12.5px;color:var(--gray-t);}
+.nota-sources a{color:var(--le-navy2);font-weight:600;text-decoration:none;border-bottom:1px dashed var(--border);}
+.nota-sources a:hover{color:var(--le-red);border-bottom-color:var(--le-red);}
+
+/* ═══ CALCULATOR SHELL ═══ */
+.calc-shell{background:#fff;border-radius:22px;box-shadow:0 8px 48px rgba(28,43,90,0.12);overflow:hidden;border:1px solid var(--border);}
+
+/* CALC HEAD */
+.calc-head{background:linear-gradient(135deg,var(--le-navy) 0%,var(--le-navy2) 100%);padding:26px 32px;color:#fff;display:flex;align-items:center;gap:16px;}
+.calc-head-ico{width:52px;height:52px;border-radius:14px;background:rgba(204,14,45,0.25);border:1px solid rgba(204,14,45,0.40);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.calc-head h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:19px;margin-bottom:3px;}
+.calc-head p{font-size:12.5px;color:rgba(255,255,255,0.58);}
+
+/* CALC BODY */
+.calc-body{padding:32px;}
+
+/* ── FIELDS GRID ── */
+.fields-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;}
+.cfield label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.13em;color:var(--le-navy);margin-bottom:7px;}
+.cfield-hint{font-size:11px;color:var(--gray-t);margin-top:5px;line-height:1.4;}
+.cfield select,
+.cfield input[type="number"]{
+  width:100%;padding:13px 16px;border:2px solid var(--border);border-radius:10px;
+  font-family:'Open Sans',sans-serif;font-size:15px;color:var(--le-navy);background:#fff;
+  transition:border-color 0.2s,box-shadow 0.2s;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%231C2B5A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;
+}
+.cfield input[type="number"]{background-image:none;padding-right:16px;}
+.cfield select:focus,.cfield input:focus{outline:none;border-color:var(--le-red);box-shadow:0 0 0 3px rgba(204,14,45,0.12);}
+
+/* ── TARIFF PREVIEW MINI-CARDS ── */
+.tarifa-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.tpcard{border-radius:12px;padding:13px 14px;text-align:center;border:1.5px solid var(--border);background:#fff;transition:box-shadow 0.2s;}
+.tpcard.is-le{background:#FFF1F3;border-color:rgba(204,14,45,0.35);}
+.tpcard-top{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:5px;}
+.tpcard-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tpcard-name{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--gray-t);}
+.tpcard.is-le .tpcard-name{color:var(--le-red);}
+.tpcard-badge{background:var(--le-red);color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:100px;letter-spacing:0.04em;}
+.tpcard-price{font-family:'Montserrat',sans-serif;font-weight:900;font-size:22px;color:var(--le-navy);line-height:1;margin-bottom:2px;}
+.tpcard.is-le .tpcard-price{color:var(--le-red);font-size:26px;}
+.tpcard-sub{font-size:10px;color:var(--gray-t);}
+
+/* ── CALC BUTTON ── */
+.calc-btn{width:100%;padding:16px;background:var(--le-red);color:#fff;border:none;border-radius:12px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;transition:background 0.2s,transform 0.15s,box-shadow 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.calc-btn:hover{background:var(--le-red-d);transform:translateY(-2px);box-shadow:0 8px 24px rgba(204,14,45,0.28);}
+
+/* ═══ RESULTS ═══ */
+#results-area{display:none;margin-top:36px;border-top:2px solid var(--border);padding-top:32px;}
+.res-header{margin-bottom:24px;}
+.res-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:19px;color:var(--le-navy);}
+.res-params{font-size:13px;color:var(--gray-t);margin-top:4px;}
+.res-params strong{color:var(--le-navy);}
+
+/* ── BARS ── */
+.bar-section{margin-bottom:26px;}
+.bar-section-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--le-navy);margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+.bar-section-title::before{content:'';display:block;width:14px;height:3px;background:var(--le-red);border-radius:2px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-co{font-size:12px;font-weight:600;color:var(--le-navy);min-width:130px;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.bar-track{flex:1;background:var(--gray-l);border-radius:100px;height:28px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:100px;display:flex;align-items:center;padding-left:10px;transition:width 0.75s cubic-bezier(0.34,1.56,0.64,1);}
+.bar-fill span{font-family:'Montserrat',sans-serif;font-weight:800;font-size:11.5px;color:#fff;white-space:nowrap;}
+.bar-fill.le   {background:linear-gradient(90deg,var(--le-red-d),var(--le-red));}
+.bar-fill.zoom {background:linear-gradient(90deg,#1d4ed8,#2563EB);}
+.bar-fill.mrw  {background:linear-gradient(90deg,#b45309,#D97706);}
+.bar-fill.tealca{background:linear-gradient(90deg,#0f766e,#0D9488);}
+
+/* ── COMPARE TABLE ── */
+.rtable-wrap{border-radius:16px;overflow:hidden;box-shadow:0 3px 16px rgba(28,43,90,0.08);margin-bottom:26px;overflow-x:auto;}
+table.rtable{width:100%;border-collapse:collapse;font-size:14px;min-width:560px;}
+.rtable thead tr{background:var(--le-navy);}
+.rtable th{padding:12px 14px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:0.09em;color:rgba(255,255,255,0.78);text-align:center;white-space:nowrap;}
+.rtable th:first-child{text-align:left;padding-left:18px;}
+.rtable td{padding:13px 14px;text-align:center;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--gray-t);}
+.rtable td:first-child{text-align:left;padding-left:18px;font-weight:600;color:var(--le-navy);}
+.rtable tr:last-child td{border-bottom:none;}
+.rtable tr:hover td{background:#F8F9FD;}
+.rtable tr.r-le td{background:#FFF1F3;font-family:'Montserrat',sans-serif;font-weight:800;color:var(--le-red-d);}
+.rtable tr.r-le td:first-child{color:var(--le-red);}
+.rtable td.td-best{color:var(--green)!important;font-weight:800!important;}
+.rtable td.td-worst{color:#DC2626!important;}
+.co-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle;}
+.badge-le{display:inline-flex;align-items:center;gap:3px;background:var(--le-red);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:100px;letter-spacing:0.05em;vertical-align:middle;margin-left:4px;}
+
+/* ── SAVINGS CARDS ── */
+.savings-header{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--le-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.savings-header::before{content:'';display:block;width:14px;height:3px;background:var(--le-red);border-radius:2px;}
+.savings-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.scard{border-radius:14px;padding:18px 20px;border:2px solid var(--border);background:#fff;position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;}
+.scard:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(28,43,90,0.09);}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:14px 14px 0 0;}
+.scard.c-zoom::before  {background:var(--zoom-c);}
+.scard.c-mrw::before   {background:#D97706;}
+.scard.c-tealca::before{background:var(--tealca-c);}
+.scard-vs  {font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--gray-t);margin-bottom:3px;}
+.scard-name{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;color:var(--le-navy);margin-bottom:12px;}
+.scard-mes-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.09em;color:var(--gray-t);margin-bottom:2px;}
+.scard-mes-val{font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;color:var(--green);line-height:1;margin-bottom:8px;}
+.scard-mes-val.neg{color:#DC2626;font-size:20px;}
+.scard-ano-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gray-t);}
+.scard-ano-val{font-family:'Montserrat',sans-serif;font-weight:700;font-size:17px;color:var(--le-navy);}
+.scard-ano-val.neg{font-size:13px;color:#DC2626;font-weight:400;}
+
+/* ── CONCLUSION ── */
+.conclusion-box{border-radius:14px;padding:20px 22px;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;}
+.conclusion-box.positive{background:var(--green-bg);border:2px solid rgba(15,155,88,0.22);}
+.conclusion-box.neutral {background:#FFF8E6;border:2px solid rgba(244,164,0,0.30);}
+.cb-icon{font-size:26px;flex-shrink:0;margin-top:2px;}
+.cb-text{flex:1;min-width:200px;}
+.cb-text h4{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;color:var(--le-navy);margin-bottom:5px;}
+.cb-text p{font-size:13.5px;color:#0A5C32;line-height:1.75;}
+.conclusion-box.neutral .cb-text p{color:#7A4500;}
+
+/* ── FULL TABLE TOGGLE ── */
+.full-table-toggle{margin-top:26px;}
+.ftog-btn{background:none;border:2px solid var(--border);border-radius:10px;padding:10px 20px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--gray-t);cursor:pointer;display:flex;align-items:center;gap:8px;transition:border-color 0.2s,color 0.2s;}
+.ftog-btn:hover{border-color:var(--le-red);color:var(--le-red);}
+.ftog-btn.open{border-color:var(--le-red);color:var(--le-red);background:#FFF1F3;}
+#full-table-area{display:none;margin-top:18px;}
+.full-table-shell{border-radius:14px;overflow:hidden;box-shadow:0 3px 16px rgba(28,43,90,0.08);border:1px solid var(--border);overflow-x:auto;}
+.full-tab-nav{display:flex;background:var(--le-navy);}
+.ftnav-btn{flex:1;padding:13px 10px;border:none;background:transparent;color:rgba(255,255,255,0.50);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.07em;cursor:pointer;border-bottom:3px solid transparent;transition:color 0.2s,border-color 0.2s;}
+.ftnav-btn:hover{color:rgba(255,255,255,0.85);}
+.ftnav-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.ftpane{display:none;}
+.ftpane.active{display:block;}
+table.ftable{width:100%;border-collapse:collapse;font-size:12.5px;min-width:480px;}
+.ftable thead tr{background:var(--le-navy);}
+.ftable th{padding:10px 12px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.09em;color:rgba(255,255,255,0.72);text-align:center;white-space:nowrap;}
+.ftable th:first-child{width:60px;}
+.ftable td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--border);color:var(--gray-t);}
+.ftable td:first-child{font-weight:700;color:var(--le-navy);background:var(--gray-l);}
+.ftable tr:last-child td{border-bottom:none;}
+.ftable tr.ft-row-selected td{background:#FFF8E8;font-weight:600;}
+.ftable td.ft-best{color:var(--le-red-d);font-family:'Montserrat',sans-serif;font-weight:800;background:#FFF1F3;}
+.ftable td.ft-best::after{content:' ✓';font-size:9px;color:var(--green);}
+.ftable td.ft-other-win{color:#7A4500;font-family:'Montserrat',sans-serif;font-weight:700;background:#FFF8E6;}
+.ftable td.ft-other-win::after{content:' ✓';font-size:9px;color:#0F9B58;}
+.ftable-note{padding:11px 14px;background:#F0FFF7;border-top:1px solid #B2E4CA;font-size:11.5px;color:#0A5C32;line-height:1.65;}
+
+/* ═══ BENEFITS ═══ */
+.benefit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;}
+.bcard{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px 22px;position:relative;overflow:hidden;transition:transform 0.22s,box-shadow 0.22s;}
+.bcard::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--le-red),var(--gold));border-radius:16px 16px 0 0;}
+.bcard:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(28,43,90,0.09);}
+.bcard-ico{font-size:34px;margin-bottom:13px;display:block;}
+.bcard-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:var(--le-navy);margin-bottom:7px;}
+.bcard-text{font-size:13.5px;color:var(--gray-t);line-height:1.7;}
+
+/* ═══ SOURCES SECTION ═══ */
+.sources-section{background:#fff;border-radius:16px;border:1px solid var(--border);padding:28px 32px;margin-top:0;}
+.sources-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px;}
+.source-card{border:1.5px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:12px;transition:border-color 0.2s,box-shadow 0.2s;}
+.source-card:hover{border-color:var(--le-red);box-shadow:0 4px 16px rgba(28,43,90,0.08);}
+.source-dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.source-info{flex:1;min-width:0;}
+.source-name{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--le-navy);margin-bottom:2px;}
+.source-url a{font-size:12px;color:var(--gray-t);text-decoration:none;font-weight:500;}
+.source-url a:hover{color:var(--le-red);}
+
+/* ═══ CTA ═══ */
+.cta-wrap{background:linear-gradient(135deg,var(--le-red-d) 0%,var(--le-red) 60%,#E8263C 100%);padding:80px 24px;text-align:center;color:#fff;position:relative;overflow:hidden;}
+.cta-wrap::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 36px,rgba(255,255,255,0.025) 36px,rgba(255,255,255,0.025) 37px);}
+.cta-inner{position:relative;}
+.cta-wrap h2{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(24px,4vw,42px);margin-bottom:14px;line-height:1.12;}
+.cta-wrap p{font-size:16px;color:rgba(255,255,255,0.80);max-width:540px;margin:0 auto 36px;line-height:1.85;}
+.cta-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.btn-white{background:#fff;color:var(--le-red-d);font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;padding:14px 32px;border-radius:10px;border:none;cursor:pointer;text-decoration:none;display:inline-block;letter-spacing:0.04em;transition:transform 0.2s,box-shadow 0.2s;}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.16);}
+.btn-outline{background:rgba(255,255,255,0.12);color:#fff;border:2px solid rgba(255,255,255,0.38);font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;padding:12px 28px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block;transition:background 0.2s;}
+.btn-outline:hover{background:rgba(255,255,255,0.22);}
+
+/* ═══ FOOTER ═══ */
+footer{background:var(--le-navy);color:rgba(255,255,255,0.50);padding:32px 24px;text-align:center;}
+.footer-logo-img{height:32px;width:auto;filter:brightness(0) invert(1);opacity:0.78;margin-bottom:10px;display:block;margin-left:auto;margin-right:auto;}
+.footer-logo-fb{display:none;font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;color:#fff;margin-bottom:10px;}
+.footer-logo-fb span{color:var(--le-red-l);}
+footer p{font-size:11.5px;line-height:1.9;}
+footer strong{color:rgba(255,255,255,0.80);}
+footer a{color:rgba(255,255,255,0.55);text-decoration:none;}
+footer a:hover{color:var(--gold);}
+.footer-sources{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:11px;color:rgba(255,255,255,0.38);}
+.footer-sources a{color:rgba(255,255,255,0.48);text-decoration:none;}
+.footer-sources a:hover{color:var(--gold);}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  .fields-grid{grid-template-columns:repeat(2,1fr);}
+  .tarifa-preview{grid-template-columns:repeat(2,1fr);}
+  .savings-cards{grid-template-columns:repeat(2,1fr);}
+  .bar-co{min-width:90px;font-size:11px;}
+}
+@media(max-width:600px){
+  .header-inner{flex-direction:column;align-items:flex-start;gap:8px;}
+  .header-right{text-align:left;}
+  .h-pill{font-size:10px;}
+  .fields-grid{grid-template-columns:1fr;}
+  .tarifa-preview{grid-template-columns:repeat(2,1fr);}
+  .savings-cards{grid-template-columns:1fr;}
+  .calc-body{padding:20px 18px;}
+  .calc-head{padding:20px;}
+  .calc-head h2{font-size:16px;}
+  .topbar{gap:8px;font-size:10.5px;padding:6px 12px;}
+  .sources-section{padding:20px 18px;}
+  .sources-grid{grid-template-columns:1fr;}
+  .bar-co{min-width:80px;}
+  .cta-btns{flex-direction:column;align-items:center;}
+  .btn-white,.btn-outline{width:100%;max-width:280px;text-align:center;}
+  section.section{padding:44px 0;}
+  .hero{padding:44px 18px 52px;}
+}
+@media(max-width:380px){
+  .tarifa-preview{grid-template-columns:1fr 1fr;}
+  .tpcard-price{font-size:18px;}
+  .tpcard.is-le .tpcard-price{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span>🧮 <strong>CALCULADORA DE AHORROS 2026</strong> — Datos reales de mercado</span>
+  <span>📍 Ruta: <strong>Caracas → Interior del País</strong></span>
+  <span>💱 Tasa BCV: <strong>Bs. 433,16</strong> · 09/03/2026</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <img id="logo-official"
+        src="https://libertyexpress.com/wp-content/themes/kutis/assets/svg/logo_banner.svg"
+        alt="Liberty Express Venezuela"
+        onerror="this.style.display='none';document.getElementById('logo-svg-fallback').style.display='block';"
+      />
+      <svg id="logo-svg-fallback" viewBox="0 0 310 65" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Liberty Express Venezuela">
+        <polygon points="0,54 24,10 37,10 13,54" fill="#CC0E2D"/>
+        <polygon points="16,54 40,10 51,10 27,54" fill="#CC0E2D" opacity="0.60"/>
+        <polygon points="30,54 54,10 62,10 38,54" fill="#CC0E2D" opacity="0.28"/>
+        <text x="69" y="46" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="36" fill="#CC0E2D" letter-spacing="-1">LIBERTY</text>
+        <rect x="69" y="51" width="214" height="2" fill="#CC0E2D" opacity="0.20" rx="1"/>
+        <text x="72" y="64" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="15" fill="#1C2B5A" letter-spacing="5.2">EXPRESS</text>
+      </svg>
+    </div>
+    <div class="header-right">
+      <span class="h-pill">🇻🇪 Calculadora de Ahorros · Venezuela</span>
+      <div class="h-sub">Los Ruices, Caracas · info@libertyexpress.com.ve · +58-212-817-2451</div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">🏆 Datos verificados · 50 tramos · PPD y COD · Marzo 2026</div>
+    <h1>Descubre cuánto puedes<br>ahorrar eligiendo<br><em>Liberty Express</em></h1>
+    <p class="hero-lead">
+      Selecciona el tipo de envío, el peso de tu paquete y cuántos despachos realizas por semana.
+      En segundos verás exactamente cuánto ahorras frente a <strong style="color:#fff">Zoom, MRW y Tealca</strong>.
+    </p>
+    <div class="hero-pills">
+      <div class="hpill">PPD &amp; COD disponibles</div>
+      <div class="hpill"><span>1 – 50 kg</span> cobertura total</div>
+      <div class="hpill">Tasa BCV <span>Bs. 433,16</span></div>
+      <div class="hpill"><span>4</span> empresas comparadas</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider-le"></div>
+
+<!-- ═══════════ CALCULADORA ═══════════ -->
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-label">Tu calculadora personalizada</div>
+    <h2 class="section-title">Calcula tu ahorro real en segundos</h2>
+    <p class="section-desc">Elige el tipo de envío, el peso exacto (de 1 a 50 kg) y cuántos paquetes despachás por semana. La calculadora te muestra tu ahorro mensual y anual eligiendo Liberty Express.</p>
+
+    <!-- Nota BCV + fuentes -->
+    <div class="nota-bcv">
+      💱 Precios en <strong>dólares (USD)</strong> calculados con tasa de referencia BCV <strong>Bs. 433,16</strong> del <strong>09/03/2026</strong>.
+      Ruta de referencia: <strong>Caracas → Interior del País</strong>.
+      <div class="nota-sources">
+        📌 Fuentes oficiales de tarifas:
+        <a href="https://zoom.red" target="_blank" rel="noopener">zoom.red</a> ·
+        <a href="https://mrwve.com" target="_blank" rel="noopener">mrwve.com</a> ·
+        <a href="https://tealca.com" target="_blank" rel="noopener">tealca.com</a> ·
+        <a href="https://libertyexpress.com.ve" target="_blank" rel="noopener">libertyexpress.com.ve</a>
+      </div>
+    </div>
+
+    <div class="calc-shell">
+
+      <!-- Head -->
+      <div class="calc-head">
+        <div class="calc-head-ico">🧮</div>
+        <div>
+          <h2>Calculadora de Ahorros Liberty Express</h2>
+          <p>Comparativa en tiempo real · Zoom · MRW Venezuela · Tealca · BCV Bs. 433,16 · 09/03/2026</p>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="calc-body">
+
+        <!-- ── 3 FIELDS GRID ── -->
+        <div class="fields-grid">
+
+          <!-- Tipo de envío -->
+          <div class="cfield">
+            <label>Tipo de envío</label>
+            <select id="c-tipo" onchange="onInputChange()">
+              <option value="ppd">📦 PPD — Yo pago al despachar</option>
+              <option value="cod">🏠 COD — Paga quien recibe</option>
+            </select>
+            <div class="cfield-hint">PPD = Envío prepagado &nbsp;·&nbsp; COD = Cobro en destino</div>
+          </div>
+
+          <!-- Peso 1–50 kg -->
+          <div class="cfield">
+            <label>Peso por paquete</label>
+            <select id="c-peso" onchange="onInputChange()">
+              <option value="1">1 kg</option>
+              <option value="2">2 kg</option>
+              <option value="3">3 kg</option>
+              <option value="4">4 kg</option>
+              <option value="5">5 kg</option>
+              <option value="6">6 kg</option>
+              <option value="7">7 kg</option>
+              <option value="8">8 kg</option>
+              <option value="9">9 kg</option>
+              <option value="10">10 kg</option>
+              <option value="11">11 kg</option>
+              <option value="12">12 kg</option>
+              <option value="13">13 kg</option>
+              <option value="14">14 kg</option>
+              <option value="15" selected>15 kg</option>
+              <option value="16">16 kg</option>
+              <option value="17">17 kg</option>
+              <option value="18">18 kg</option>
+              <option value="19">19 kg</option>
+              <option value="20">20 kg</option>
+              <option value="21">21 kg</option>
+              <option value="22">22 kg</option>
+              <option value="23">23 kg</option>
+              <option value="24">24 kg</option>
+              <option value="25">25 kg</option>
+              <option value="26">26 kg</option>
+              <option value="27">27 kg</option>
+              <option value="28">28 kg</option>
+              <option value="29">29 kg</option>
+              <option value="30">30 kg</option>
+              <option value="31">31 kg</option>
+              <option value="32">32 kg</option>
+              <option value="33">33 kg</option>
+              <option value="34">34 kg</option>
+              <option value="35">35 kg</option>
+              <option value="36">36 kg</option>
+              <option value="37">37 kg</option>
+              <option value="38">38 kg</option>
+              <option value="39">39 kg</option>
+              <option value="40">40 kg</option>
+              <option value="41">41 kg</option>
+              <option value="42">42 kg</option>
+              <option value="43">43 kg</option>
+              <option value="44">44 kg</option>
+              <option value="45">45 kg</option>
+              <option value="46">46 kg</option>
+              <option value="47">47 kg</option>
+              <option value="48">48 kg</option>
+              <option value="49">49 kg</option>
+              <option value="50">50 kg</option>
+            </select>
+            <div class="cfield-hint">Selecciona de 1 a 50 kg</div>
+          </div>
+
+          <!-- Envíos/semana -->
+          <div class="cfield">
+            <label>Envíos por semana</label>
+            <input type="number" id="c-semana" value="10" min="1" max="9999" placeholder="Ej: 10" oninput="onInputChange()">
+            <div class="cfield-hint">Cantidad de paquetes que despachas semanalmente</div>
+          </div>
+
+        </div><!-- /fields-grid -->
+
+        <!-- ── TARIFF PREVIEW ── -->
+        <div class="tarifa-preview" id="tarifa-preview"></div>
+
+        <!-- CTA -->
+        <button class="calc-btn" onclick="calcular()">
+          ⚡ CALCULAR MI AHORRO AHORA
+        </button>
+
+        <!-- ═══ RESULTS ═══ -->
+        <div id="results-area">
+
+          <div class="res-header">
+            <div class="res-title">📊 Resultados para tu perfil de envíos</div>
+            <div class="res-params" id="res-params-text"></div>
+          </div>
+
+          <!-- BARS -->
+          <div class="bar-section">
+            <div class="bar-section-title">Costo mensual por empresa — comparativa visual</div>
+            <div id="bars-area"></div>
+          </div>
+
+          <!-- TABLE -->
+          <div class="rtable-wrap">
+            <table class="rtable">
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Tarifa por paquete</th>
+                  <th>Costo semanal</th>
+                  <th>Costo mensual</th>
+                  <th>Costo anual</th>
+                </tr>
+              </thead>
+              <tbody id="r-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- SAVINGS -->
+          <div class="savings-header">Ahorro eligiendo Liberty Express</div>
+          <div class="savings-cards" id="r-savings"></div>
+
+          <!-- CONCLUSION -->
+          <div id="r-conclusion"></div>
+
+          <!-- FULL TABLE TOGGLE -->
+          <div class="full-table-toggle">
+            <button class="ftog-btn" id="ftog-btn" onclick="toggleFullTable()">
+              <span id="ftog-icon">▼</span> Ver tabla completa de tarifas (1 – 50 kg)
+            </button>
+            <div id="full-table-area">
+              <div class="full-table-shell">
+                <div class="full-tab-nav">
+                  <button class="ftnav-btn active" onclick="switchFTab('ppd',this)">📦 PPD — Envío Prepagado</button>
+                  <button class="ftnav-btn" onclick="switchFTab('cod',this)">🏠 COD — Cobro en Destino</button>
+                </div>
+                <div id="ftp-ppd" class="ftpane active"></div>
+                <div id="ftp-cod" class="ftpane"></div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /results-area -->
+      </div><!-- /calc-body -->
+    </div><!-- /calc-shell -->
+
+  </div>
+</section>
+
+<!-- ═══ BENEFICIOS ═══ -->
+<section class="section section-white">
+  <div class="container">
+    <div class="section-label">¿Por qué elegir Liberty Express?</div>
+    <h2 class="section-title">Precio líder respaldado por<br>más de 23 años de experiencia</h2>
+    <p class="section-desc">Los números hablan solos. Liberty Express ofrece las tarifas más competitivas del mercado en la gran mayoría de los tramos, con la tranquilidad de una empresa sólida y reconocida.</p>
+    <div class="benefit-grid">
+      <div class="bcard"><span class="bcard-ico">💰</span><div class="bcard-title">Tarifas más bajas en PPD</div><p class="bcard-text">En envíos prepagados, Liberty Express es la opción más económica en prácticamente todos los tramos de 1 a 50 kg. El ahorro se acumula envío a envío.</p></div>
+      <div class="bcard"><span class="bcard-ico">📦</span><div class="bcard-title">Cobertura 1 – 50 kg</div><p class="bcard-text">Desde el paquete más pequeño hasta cargas de 50 kg, Liberty Express tiene tarifa para cada peso con escala justa y transparente.</p></div>
+      <div class="bcard"><span class="bcard-ico">🔁</span><div class="bcard-title">PPD y COD disponibles</div><p class="bcard-text">¿Prefieres pagar al despachar (PPD) o que lo haga el destinatario al recibir (COD)? Ambas modalidades disponibles con tarifas altamente competitivas.</p></div>
+      <div class="bcard"><span class="bcard-ico">🛡️</span><div class="bcard-title">+23 años ininterrumpidos</div><p class="bcard-text">Operando desde 2003 sin interrupciones, con más de 1,5 millones de clientes satisfechos y presencia en más de 50 países.</p></div>
+      <div class="bcard"><span class="bcard-ico">📈</span><div class="bcard-title">Ahorro que crece con el volumen</div><p class="bcard-text">Mientras más envíos realizas, mayor es el ahorro acumulado. Para PYMES y distribuidoras, la diferencia anual puede superar los $10.000 USD.</p></div>
+      <div class="bcard"><span class="bcard-ico">🤝</span><div class="bcard-title">El aliado de tu negocio</div><p class="bcard-text">Menor costo logístico = mayor margen de ganancia. Liberty Express te da la ventaja competitiva que tu empresa necesita para crecer en Venezuela.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FUENTES / SOURCES ═══ -->
+<section class="section section-gray" style="padding-top:0;padding-bottom:56px;">
+  <div class="container">
+    <div class="sources-section">
+      <div class="section-label" style="margin-bottom:6px;">Transparencia total</div>
+      <h3 style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(18px,2.5vw,26px);margin-bottom:8px;color:var(--le-navy);">Fuentes oficiales de las tarifas</h3>
+      <p style="font-size:14px;color:var(--gray-t);line-height:1.75;">Todos los precios provienen directamente de los sitios web oficiales de cada empresa. Ruta: <strong>Caracas → Interior del País</strong>. Tasa BCV de referencia: <strong>Bs. 433,16</strong> del 09/03/2026.</p>
+      <div class="sources-grid">
+        <div class="source-card">
+          <div class="source-dot" style="background:#FFF1F3;"><span style="font-size:18px;">🚀</span></div>
+          <div class="source-info">
+            <div class="source-name">Liberty Express</div>
+            <div class="source-url"><a href="https://libertyexpress.com.ve" target="_blank" rel="noopener">libertyexpress.com.ve</a></div>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-dot" style="background:#EFF6FF;"><span style="font-size:18px;">🔵</span></div>
+          <div class="source-info">
+            <div class="source-name">Zoom</div>
+            <div class="source-url"><a href="https://zoom.red" target="_blank" rel="noopener">zoom.red</a></div>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-dot" style="background:#FFFBEB;"><span style="font-size:18px;">🟡</span></div>
+          <div class="source-info">
+            <div class="source-name">MRW Venezuela</div>
+            <div class="source-url"><a href="https://mrwve.com" target="_blank" rel="noopener">mrwve.com</a></div>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-dot" style="background:#F0FDFA;"><span style="font-size:18px;">🟢</span></div>
+          <div class="source-info">
+            <div class="source-name">Tealca</div>
+            <div class="source-url"><a href="https://tealca.com" target="_blank" rel="noopener">tealca.com</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<div class="cta-wrap">
+  <div class="cta-inner container">
+    <h2>Empieza a ahorrar desde<br>tu próximo envío</h2>
+    <p>Las tarifas más bajas del mercado ya te están esperando. Más de 23 años de confianza y los números reales de tu lado.</p>
+    <div class="cta-btns">
+      <a href="https://www.libertyexpress.com.ve/" target="_blank" class="btn-white">🌐 libertyexpress.com.ve</a>
+      <a href="tel:+582128172451" class="btn-outline">📞 +58-212-817-2451</a>
+      <a href="mailto:info@libertyexpress.com.ve" class="btn-outline">✉️ info@libertyexpress.com.ve</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <img id="footer-logo" class="footer-logo-img"
+    src="https://libertyexpress.com/wp-content/themes/kutis/assets/svg/logo_banner.svg"
+    alt="Liberty Express"
+    onerror="this.style.display='none';document.getElementById('footer-logo-fb').style.display='block';"
+  />
+  <div id="footer-logo-fb" class="footer-logo-fb">LIBERTY <span>EXPRESS</span></div>
+  <p><strong>Envíos Nacionales e Internacionales · Venezuela 🇻🇪</strong></p>
+  <p>
+    Tarifas calculadas con tasa BCV de referencia <strong>Bs. 433,16</strong> del 9 de marzo de 2026<br>
+    Ruta de referencia: <strong>Caracas → Interior del País</strong> · 50 tramos de peso: 1 – 50 kg<br>
+    Los Ruices, Caracas Venezuela · +58-212-8172451 · info@libertyexpress.com.ve
+  </p>
+  <div class="footer-sources">
+    Fuentes: 
+    <a href="https://libertyexpress.com.ve" target="_blank">libertyexpress.com.ve</a>
+    <a href="https://zoom.red" target="_blank">zoom.red</a>
+    <a href="https://mrwve.com" target="_blank">mrwve.com</a>
+    <a href="https://tealca.com" target="_blank">tealca.com</a>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+/* ── DATOS PPD — BCV Bs.433,16 · 09/03/2026 ── */
+const PPD = {
+  liberty:[4.0797,6.5252,9.0850,9.5764,10.7991,12.7990,14.5703,15.8159,17.8957,19.1413,19.4384,20.8440,22.5125,23.3924,25.0494,26.6378,28.2949,29.6319,31.2546,32.5459,34.2030,35.7914,37.0370,38.4540,40.0311,41.6195,42.8651,44.4421,45.8592,47.4476,44.3393,45.7729,46.9884,48.5052,49.9388,51.1543,52.2867,53.8866,55.2786,56.4422,57.7278,59.0264,60.3250,61.6236,62.9222,64.2208,65.5194,66.8180,68.1166,69.4152],
+  zoom:   [7.7758,10.1034,14.6973,17.9314,20.7244,23.8605,26.8372,29.9488,32.0189,35.0080,36.9684,39.8595,42.7506,45.6417,48.5328,51.4238,54.3149,57.2060,60.0971,62.9881,65.8792,68.7703,71.6614,74.5525,77.4436,80.3346,83.2257,86.1168,89.0079,91.8990,88.7005,91.4050,94.1095,96.8141,99.5187,102.2232,104.9278,107.6323,110.3369,113.0414,115.7459,118.4505,121.1550,123.8596,126.5641,129.2687,131.9732,134.6777,137.3823,140.0868],
+  mrw:    [5.4140,10.3266,15.2393,20.1520,25.0646,29.9773,34.8900,39.8026,39.8027,39.8027,45.2166,45.2166,50.1293,50.1293,55.0419,55.0419,59.9546,59.9546,64.8673,64.8673,64.8673,70.2829,70.2829,70.2829,75.1939,75.1939,75.1939,80.1066,80.1066,80.1066,84.6182,84.6182,84.6182,88.4949,88.4949,88.4949,92.3715,92.3715,92.3715,96.2482,96.2482,96.2482,100.6262,100.6262,100.6262,104.5028,104.5028,104.5028,108.3844,108.3797],
+  tealca: [7.0413,9.5005,13.4214,17.3539,21.2631,24.3604,27.4576,30.5433,33.6405,36.7377,39.7422,42.2478,44.7650,47.2823,49.7879,52.3052,54.8108,57.3280,59.8453,62.3509,65.8309,68.3482,70.8538,73.3710,75.8767,78.3939,80.9112,83.4168,85.9341,88.4397,90.8989,93.4162,95.9218,98.4390,100.9563,103.4619,105.9792,108.4848,111.0020,113.5193,116.0249,118.5421,121.0478,123.5650,126.0823,128.5879,131.1051,133.6107,136.1280,138.6452]
+};
+
+/* ── DATOS COD — BCV Bs.433,16 · 09/03/2026 ── */
+const COD = {
+  liberty:[4.7425,7.5765,10.5363,11.1077,12.5361,14.8445,16.9015,18.3528,20.7640,22.2153,22.5467,24.1923,26.1236,27.1292,29.0605,30.9004,32.8316,34.3744,36.2599,37.7569,39.6882,41.5281,42.9680,44.6135,46.4420,48.2818,49.7331,51.5615,53.2071,55.0470,51.4452,53.1074,54.5099,56.2656,57.9382,59.3407,60.6600,62.5092,64.1299,65.4908,66.8793,68.2818,69.6843,71.0867,72.4892,73.8917,75.2942,76.6967,78.0992,79.5016],
+  zoom:   [8.6010,10.9286,15.5225,18.7566,21.5496,24.6857,27.6625,30.7740,32.8441,35.8332,37.7936,40.6847,43.5758,46.4669,49.3580,52.2491,55.1401,58.0311,60.9222,63.8133,66.7044,69.5954,72.4865,75.3776,78.2687,81.1598,84.0508,86.9419,89.8330,92.7241,89.5256,92.2301,94.9347,97.6392,100.3438,103.0484,105.7529,108.4575,111.1620,113.8666,116.5712,119.2757,121.9803,124.6849,127.3894,130.0940,132.7986,135.5031,138.2077,140.9123],
+  mrw:    [3.8671,7.3762,10.8852,14.3943,17.9033,21.4124,24.9214,28.4305,28.4305,28.4305,32.2976,32.2976,35.8066,35.8066,39.3157,39.3157,42.8247,42.8247,46.3338,46.3338,49.8428,49.8428,53.3519,53.3519,53.7099,53.7099,53.7099,57.2190,57.2190,57.2190,60.4416,60.4416,60.4416,63.2104,63.2104,63.2104,65.9797,65.9797,65.9797,68.7487,68.7487,68.7487,71.8758,71.8758,71.8758,74.6449,74.6449,74.6449,77.4139,77.4139],
+  tealca: [7.3661,9.9413,14.0594,18.1891,22.2607,25.5204,28.7800,32.0397,35.2993,38.5590,41.6910,44.3358,46.9807,49.6255,52.2703,54.9152,57.5600,60.2049,62.8497,65.4946,69.1022,71.7470,74.3919,77.0367,77.0367,82.3264,84.9712,87.6161,90.2609,92.9058,95.4926,98.1374,100.7823,103.4271,106.0720,108.7168,111.3616,114.0065,116.6513,119.2961,121.9410,124.5858,127.2307,129.8755,132.5203,135.1652,137.8100,140.4548,143.0997,145.7445]
+};
+
+const COMPANIES = [
+  {key:'liberty', name:'Liberty Express', color:'#CC0E2D', barClass:'le'},
+  {key:'zoom',    name:'Zoom',            color:'#2563EB', barClass:'zoom'},
+  {key:'mrw',     name:'MRW Venezuela',   color:'#D97706', barClass:'mrw'},
+  {key:'tealca',  name:'Tealca',          color:'#0D9488', barClass:'tealca'}
+];
+
+const fv = n => n.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f  = n => '$' + Math.abs(n).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const getData = () => document.getElementById('c-tipo').value === 'ppd' ? PPD : COD;
+const getKg   = () => parseInt(document.getElementById('c-peso').value);
+
+/* ── LIVE PREVIEW (fires on dropdown change) ── */
+function onInputChange(){
+  updatePreview();
+  const ra = document.getElementById('results-area');
+  if(ra.style.display !== 'none') calcular();
+}
+
+function updatePreview(){
+  const kg   = getKg();
+  const d    = getData();
+  const tipo = document.getElementById('c-tipo').value;
+  const tipLbl = tipo === 'ppd' ? 'PPD' : 'COD';
+  const minVal = Math.min(...COMPANIES.map(c => d[c.key][kg-1]));
+  const html   = COMPANIES.map(c => {
+    const t    = d[c.key][kg-1];
+    const isLE = c.key === 'liberty';
+    const isMin = Math.abs(t - minVal) < 0.001;
+    return `<div class="tpcard ${isLE?'is-le':''}">
+      <div class="tpcard-top">
+        <div class="tpcard-dot" style="background:${c.color}"></div>
+        <span class="tpcard-name">${c.name}</span>
+        ${isLE && isMin ? '<span class="tpcard-badge">★ MEJOR</span>' : ''}
+      </div>
+      <div class="tpcard-price">$${fv(t)}</div>
+      <div class="tpcard-sub">${kg} kg · ${tipLbl}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('tarifa-preview').innerHTML = html;
+}
+
+/* ── MAIN CALCULATOR ── */
+function calcular(){
+  const kg     = getKg();
+  const semana = parseFloat(document.getElementById('c-semana').value) || 1;
+  const mes    = semana * 4;
+  const anio   = mes * 12;
+  const d      = getData();
+  const tipo   = document.getElementById('c-tipo').value;
+  const tipLbl = tipo === 'ppd' ? 'Prepagado (PPD)' : 'Cobro en Destino (COD)';
+
+  /* params text */
+  document.getElementById('res-params-text').innerHTML =
+    `<strong>${semana}</strong> envío${semana>1?'s':''}/semana · <strong>${kg} kg</strong>/paquete · <strong>${tipLbl}</strong> · <strong>Caracas → Interior del País</strong>`;
+
+  /* ── TABLE ── */
+  const tbody = document.getElementById('r-tbody');
+  tbody.innerHTML = '';
+  const leT = d.liberty[kg-1];
+  COMPANIES.forEach(c => {
+    const t    = d[c.key][kg-1];
+    const isLE = c.key === 'liberty';
+    const tr   = document.createElement('tr');
+    if(isLE) tr.className = 'r-le';
+    const diffCls = t < leT ? 'td-best' : (t > leT && !isLE ? 'td-worst' : '');
+    tr.innerHTML = `
+      <td><span class="co-dot" style="background:${c.color}"></span>${c.name}${isLE ? '<span class="badge-le">★ MEJOR PRECIO</span>' : ''}</td>
+      <td class="${diffCls}">$${fv(t)}</td>
+      <td class="${diffCls}">$${fv(t*semana)}</td>
+      <td class="${diffCls}">$${fv(t*mes)}</td>
+      <td class="${diffCls}">$${fv(t*anio)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  /* ── BARS ── */
+  const maxMes = Math.max(...COMPANIES.map(c => d[c.key][kg-1]*mes));
+  document.getElementById('bars-area').innerHTML = COMPANIES.map(c => {
+    const val  = d[c.key][kg-1] * mes;
+    const pct  = (val / maxMes * 100).toFixed(1);
+    const isLE = c.key === 'liberty';
+    return `<div class="bar-row">
+      <div class="bar-co">
+        <div style="width:9px;height:9px;border-radius:50%;background:${c.color};flex-shrink:0;"></div>
+        ${isLE ? '<strong>Liberty Express</strong>' : c.name}
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${c.barClass}" style="width:${pct}%">
+          <span>$${fv(val)}/mes</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* ── SAVINGS CARDS ── */
+  const comps = COMPANIES.filter(c => c.key !== 'liberty');
+  document.getElementById('r-savings').innerHTML = comps.map(c => {
+    const savMes = (d[c.key][kg-1] - leT) * mes;
+    const savAno = (d[c.key][kg-1] - leT) * anio;
+    const pos    = savMes > 0.01;
+    return `<div class="scard c-${c.key}">
+      <div class="scard-vs">Ahorro vs</div>
+      <div class="scard-name">${c.name}</div>
+      <div class="scard-mes-lbl">por mes</div>
+      <div class="scard-mes-val ${pos?'':'neg'}">${pos ? f(savMes) : '—'}</div>
+      <div class="scard-ano-lbl">${pos ? 'por año' : c.name + ' es más económico aquí'}</div>
+      <div class="scard-ano-val ${pos?'':'neg'}">${pos ? f(savAno) : 'Cambia a PPD o prueba otro peso'}</div>
+    </div>`;
+  }).join('');
+
+  /* ── CONCLUSION ── */
+  const savs     = comps.map(c => ({name:c.name, mes:(d[c.key][kg-1]-leT)*mes, anio:(d[c.key][kg-1]-leT)*anio}));
+  const best     = savs.reduce((a,b) => b.mes > a.mes ? b : a);
+  const allPos   = savs.every(s => s.mes > 0.01);
+  const anyPos   = savs.some(s => s.mes > 0.01);
+  let cHtml = '';
+  if(allPos){
+    cHtml = `<div class="conclusion-box positive">
+      <div class="cb-icon">🎉</div>
+      <div class="cb-text">
+        <h4>Liberty Express es la opción más económica en este tramo</h4>
+        <p>Con <strong>${semana} envío${semana>1?'s':''} semanales de ${kg} kg (${tipLbl}, Caracas → Interior del País)</strong>, al elegir Liberty Express en lugar de <strong>${best.name}</strong> ahorras <strong>${f(best.mes)} al mes</strong> y hasta <strong>${f(best.anio)} al año</strong>. Ese dinero puede quedarse en tu negocio.</p>
+      </div>
+    </div>`;
+  } else if(anyPos){
+    cHtml = `<div class="conclusion-box positive">
+      <div class="cb-icon">✅</div>
+      <div class="cb-text">
+        <h4>Liberty Express es más económico vs ${best.name} en este tramo</h4>
+        <p>Con <strong>${semana} envío${semana>1?'s':''} semanales de ${kg} kg</strong>, frente a <strong>${best.name}</strong> ahorras <strong>${f(best.mes)} al mes</strong> y <strong>${f(best.anio)} al año</strong>. Revisa el detalle por empresa en la tabla.</p>
+      </div>
+    </div>`;
+  } else {
+    cHtml = `<div class="conclusion-box neutral">
+      <div class="cb-icon">ℹ️</div>
+      <div class="cb-text">
+        <h4>Prueba con Envío Prepagado (PPD)</h4>
+        <p>En este peso y modalidad COD, algunas empresas presentan tarifas similares o menores. Cambia a <strong>PPD</strong> en el selector superior para ver donde Liberty Express ofrece su mayor ahorro.</p>
+      </div>
+    </div>`;
+  }
+  document.getElementById('r-conclusion').innerHTML = cHtml;
+
+  /* Build full tables first time */
+  if(!window._tablesBuilt){ buildFullTables(); window._tablesBuilt = true; }
+
+  const ra = document.getElementById('results-area');
+  ra.style.display = 'block';
+  ra.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ── FULL TABLES ── */
+function buildFullTables(){
+  const selectedKg = getKg();
+  ['ppd','cod'].forEach(mode => {
+    const d = mode === 'ppd' ? PPD : COD;
+    let html = `<table class="ftable"><thead><tr>
+      <th>kg</th>
+      <th>★ Liberty Express</th>
+      <th style="color:#93C5FD">Zoom</th>
+      <th style="color:#FCD34D">MRW Venezuela</th>
+      <th style="color:#5EEAD4">Tealca</th>
+      <th>Ahorro vs Zoom</th>
+    </tr></thead><tbody>`;
+    for(let kg=1; kg<=50; kg++){
+      const le=d.liberty[kg-1], zo=d.zoom[kg-1], mr=d.mrw[kg-1], te=d.tealca[kg-1];
+      const minV = Math.min(le,zo,mr,te);
+      const leCls  = Math.abs(le-minV)<0.001 ? 'ft-best' : '';
+      const otherWin = Math.abs(le-minV)>=0.001;
+      const mrCls  = otherWin && Math.abs(mr-minV)<0.001 ? 'ft-other-win' : '';
+      const teCls  = otherWin && Math.abs(te-minV)<0.001 ? 'ft-other-win' : '';
+      const savZoom = zo - le;
+      const selCls = kg === selectedKg ? 'ft-row-selected' : '';
+      html += `<tr class="${selCls}">
+        <td><strong>${kg}</strong></td>
+        <td class="${leCls}">$${fv(le)}</td>
+        <td>$${fv(zo)}</td>
+        <td class="${mrCls}">$${fv(mr)}</td>
+        <td class="${teCls}">$${fv(te)}</td>
+        <td style="font-weight:700;color:${savZoom>0?'#0F9B58':'#DC2626'};">${savZoom>0?'+':''} $${fv(savZoom)}</td>
+      </tr>`;
+    }
+    html += `</tbody></table>
+    <div class="ftable-note">
+      ✅ Celdas marcadas con <strong>✓</strong> = precio más bajo del mercado en ese tramo.
+      Columna <strong>"Ahorro vs Zoom"</strong> = ahorro por paquete eligiendo Liberty Express.
+      Tasa BCV Bs.&nbsp;433,16 · Ruta: <strong>Caracas → Interior del País</strong> · 09/03/2026.
+    </div>`;
+    document.getElementById('ftp-'+mode).innerHTML = html;
+  });
+}
+
+function toggleFullTable(){
+  const area = document.getElementById('full-table-area');
+  const btn  = document.getElementById('ftog-btn');
+  const ico  = document.getElementById('ftog-icon');
+  const open = area.style.display === 'block';
+  area.style.display = open ? 'none' : 'block';
+  ico.textContent    = open ? '▼' : '▲';
+  btn.classList.toggle('open', !open);
+}
+
+function switchFTab(id, btn){
+  document.querySelectorAll('.ftpane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ftnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('ftp-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── INIT ── */
+updatePreview();
+</script>
+</body>
+</html>
